@@ -29,6 +29,7 @@ final class BattleManager: ObservableObject {
     @Published var dialogText: String = ""
 
     @Published var dialogAction: ((String) async -> Void)?
+    @Published var animationAction: ((Attack, Bool) async -> Void)?  // (attack, isPlayer)
     
     init(player: Player, enemy: Player) {
         self.player = player
@@ -56,6 +57,8 @@ final class BattleManager: ObservableObject {
             )
 
             attack.decraseAttacksRemaining(quantity: 1)
+
+            await animationAction?(attack, true)
             syncState()
 
             logDebug("quantidade de ataques do \(attack.name): \(attack.remainingAttacks)")
@@ -103,6 +106,8 @@ final class BattleManager: ObservableObject {
             )
 
             attack.decraseAttacksRemaining(quantity: 1)
+
+            await animationAction?(attack, false)
             syncState()
 
             logDebug("quantidade de ataques do \(attack.name): \(attack.remainingAttacks)")

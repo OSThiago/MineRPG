@@ -26,25 +26,27 @@ class Player {
     }
     
     // Ataque
-    func decreaseHealth(amount: Int) {
+    func decreaseHealth(amount: Int, isEffectProcess: Bool = false) {
         let minHP = 0
         
         var damage = amount
         
-        // Invisibilidade
-        if statusEffects.contains(where: { $0.type == .invisibility }) {
-            logDebug("Entrou no if de conter accuracy")
-            damage = self.applyAccuracy(damage: amount)
-            logDebug("Dano original: \(amount) | Dano final: \(damage)")
-        }
-        
-        // Teleporte
-        if statusEffects.contains(where: { $0.type == .teleport }) {
-            if let teleportEffect = statusEffects.first(where: { $0.type == .teleport }) as? Teleport {
-                damage = teleportEffect.calculateDamage(damage: damage)
+        // Calculo só é feito para ataques diretos, decrease não é usado para efeitos
+        if !isEffectProcess {
+            // Invisibilidade
+            if statusEffects.contains(where: { $0.type == .invisibility }) {
+                logDebug("Entrou no if de conter accuracy")
+                damage = self.applyAccuracy(damage: amount)
+                logDebug("Dano original: \(amount) | Dano final: \(damage)")
+            }
+            
+            // Teleporte
+            if statusEffects.contains(where: { $0.type == .teleport }) {
+                if let teleportEffect = statusEffects.first(where: { $0.type == .teleport }) as? Teleport {
+                    damage = teleportEffect.calculateDamage(damage: damage)
+                }
             }
         }
-        
         
         let result = health - damage
         if result < minHP {
@@ -103,6 +105,7 @@ class Player {
         switch status.type {
         case .poison:
             await DialogController.shared.show("\(character.name) está envenenado!")
+            await sleep(seconds: 0.5)
         default:
             break
         }

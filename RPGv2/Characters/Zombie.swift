@@ -15,10 +15,10 @@ class Zombie: Character {
                                    backSprite: "zombieBackV2")
     
     var attacks: [Attack] = [
-        Attack(id: 0, name: "Morder Braço", amount: 2, quantity: 10),
-        Attack(id: 1, name: "Morder Perna", amount: 3, quantity: 5),
-        Attack(id: 2, name: "Morder Cabeça", amount: 4, quantity: 3),
-        Attack(id: 3, name: "Comer Carne", amount: 5, quantity: 2)
+        Attack(id: 0, name: "Morder Braço",  amount: 2, quantity: 10, animationType: .melee),
+        Attack(id: 1, name: "Morder Perna",  amount: 3, quantity: 5,  animationType: .melee),
+        Attack(id: 2, name: "Morder Cabeça", amount: 4, quantity: 3,  animationType: .melee),
+        Attack(id: 3, name: "Comer Carne",   amount: 5, quantity: 2,  animationType: .selfBuff)
     ]
     
     func attackPlayer(player: Player, enemy: Player, with attack: Attack) {

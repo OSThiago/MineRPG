@@ -50,10 +50,12 @@ class Invisibility: StatusEffect {
     
         let chanceAttack = Int.random(in: 0...maxAccuracy)
         
-        logDebug("Chache de ataque: \(chanceAttack) | Acuuracy atual: \(accuracyPercentage)")
+        logDebug("Chace de ataque: \(chanceAttack) | Acuuracy atual: \(accuracyPercentage)")
         logDebug("Quantidade de turnos com invisibilidade: \(remainingTurns)")
         if chanceAttack <= accuracyPercentage {
-            // TODO: - Disparar que errou o ataque
+            Task {
+                await DialogController.shared.show("Errou o ataque")
+            }
             return 0
         }
         

@@ -50,7 +50,7 @@ class Teleport: StatusEffect {
     
         let chanceAttack = Int.random(in: 0...maxAccuracy)
         
-        logDebug("Chache de ataque: \(chanceAttack) | Chance de ataque atual: \(accuracyPercentage)")
+        logDebug("Chace de ataque: \(chanceAttack) | Chance de ataque atual: \(accuracyPercentage)")
         logDebug("Quantidade de turnos com Teleport: \(remainingTurns)")
         if chanceAttack <= accuracyPercentage {
             Task {

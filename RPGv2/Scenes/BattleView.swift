@@ -15,6 +15,9 @@ struct BattleView: View {
     @ObservedObject private var dialogController = DialogController.shared
     @EnvironmentObject var gameSession: GameSession
 
+    // Estado de todas as animações de batalha
+    @State var animState = BattleAnimationState()
+
     init(player: Character, enemy: Character) {
         _battleManager = StateObject(wrappedValue: BattleManager(
             player: Player(character: player),
@@ -65,6 +68,11 @@ struct BattleView: View {
                                     width: geo.size.width * 0.38,
                                     height: geo.size.width * 0.38
                                 )
+                                // Animações de ataque e dano
+                                .offset(x: animState.enemyOffset)
+                                .scaleEffect(animState.enemyScale)
+                                .rotationEffect(.degrees(animState.enemyShake))
+                                .colorMultiply(animState.enemyHitFlash ? animState.enemyFlashColor : .white)
                                 .padding(.trailing, geo.size.width * 0.08)
                                 .padding(.bottom, geo.size.height * 0.14)
                         }
@@ -81,6 +89,11 @@ struct BattleView: View {
                                     width: geo.size.width * 0.55,
                                     height: geo.size.width * 0.55
                                 )
+                                // Animações de ataque e dano
+                                .offset(x: animState.playerOffset)
+                                .scaleEffect(animState.playerScale)
+                                .rotationEffect(.degrees(animState.playerShake))
+                                .colorMultiply(animState.playerHitFlash ? animState.playerFlashColor : .white)
                                 .padding(.leading, geo.size.width * 0.02)
                                 .padding(.bottom, 0)
                             Spacer()
@@ -102,6 +115,14 @@ struct BattleView: View {
                             .padding(.trailing, 12)
                             .padding(.bottom, 10)
                         }
+                    }
+
+                    // Flash de tela inteira para habilidades especiais (Enderman, etc.)
+                    if animState.screenFlashOpacity > 0 {
+                        animState.screenFlashColor
+                            .ignoresSafeArea()
+                            .opacity(animState.screenFlashOpacity)
+                            .allowsHitTesting(false)
                     }
                 }
                 .frame(height: geo.size.height * 0.56)
@@ -145,6 +166,9 @@ struct BattleView: View {
             battleManager.battleProtocol = self
             battleManager.dialogAction = { text in
                 await DialogController.shared.show(text)
+            }
+            battleManager.animationAction = { attack, isPlayerAttack in
+                await self.dispatch(attack: attack, isPlayer: isPlayerAttack)
             }
             Task {
                 await DialogController.shared.show("O que \(battleManager.player.character.name) vai fazer?")

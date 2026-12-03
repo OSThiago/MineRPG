@@ -30,12 +30,16 @@ final class DialogController: ObservableObject {
 
     /// Exibe um texto letra por letra e aguarda até ele sumir.
     /// Retorna quando o ciclo completo terminou (pode ser awaited pelo BattleManager).
+    
+    @MainActor
     func show(_ text: String) async {
         guard !text.isEmpty else { return }
 
+        logDebug("Dialogo: \(text)")
+        
         displayedText = ""
         isVisible = true
-
+        
         // Digita letra por letra
         for char in text {
             displayedText.append(char)
@@ -44,8 +48,5 @@ final class DialogController: ObservableObject {
 
         // Fica visível por `visibleDuration` antes de sumir
         try? await Task.sleep(nanoseconds: UInt64(visibleDuration * 1_000_000_000))
-
-//        isVisible = false
-//        displayedText = ""
     }
 }

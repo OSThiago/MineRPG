@@ -16,7 +16,7 @@ class PoisonStatus: StatusEffect {
     }
 
     func onTurnStart(player: Player) {
-        player.decreaseHealth(amount: damagePerTurn)
+        player.decreaseHealth(amount: damagePerTurn, isEffectProcess: true)
         remainingTurns -= 1
     }
 }

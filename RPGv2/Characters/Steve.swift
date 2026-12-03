@@ -15,10 +15,10 @@ class Steve: Character {
                                    backSprite: "steveBackV2")
     
     var attacks: [Attack] = [
-        Attack(id: 0, name: "Ataque rapido", amount: 2, quantity: 10),
-        Attack(id: 1, name: "Critico", amount: 3, quantity: 5),
-        Attack(id: 2, name: "Encantar Espada", amount: 1, quantity: 2),
-        Attack(id: 3, name: "Pocao de cura", amount: 4, quantity: 2)
+        Attack(id: 0, name: "Ataque rapido",    amount: 2, quantity: 10, animationType: .melee),
+        Attack(id: 1, name: "Critico",          amount: 3, quantity: 5,  animationType: .melee),
+        Attack(id: 2, name: "Encantar Espada",  amount: 1, quantity: 2,  animationType: .selfBuff),
+        Attack(id: 3, name: "Pocao de cura",    amount: 4, quantity: 2,  animationType: .selfBuff)
     ]
 
     // TODO: Adicionar logica para quantidade de ataques

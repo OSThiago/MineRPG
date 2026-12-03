@@ -13,10 +13,10 @@ class Witch: Character {
                                    backSprite: "witchBackV2")
     
     var attacks: [Attack] = [
-        Attack(id: 0, name: "Pocao de Dano", amount: 2, quantity: 10),
-        Attack(id: 1, name: "Pocao de Veneno", amount: 3, quantity: 5),
-        Attack(id: 2, name: "Pocao de Invisibilidade", amount: 1, quantity: 5),
-        Attack(id: 3, name: "Pocao de Cura", amount: 4, quantity: 5)
+        Attack(id: 0, name: "Pocao de Dano",           amount: 2, quantity: 10, animationType: .ranged),
+        Attack(id: 1, name: "Pocao de Veneno",         amount: 3, quantity: 5,  animationType: .ranged),
+        Attack(id: 2, name: "Pocao de Invisibilidade", amount: 1, quantity: 5,  animationType: .special),
+        Attack(id: 3, name: "Pocao de Cura",           amount: 4, quantity: 5,  animationType: .selfBuff)
     ]
     
     func attackPlayer(player: Player, enemy: Player, with attack: Attack) {

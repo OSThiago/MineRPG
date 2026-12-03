@@ -15,10 +15,10 @@ class Enderman: Character {
                                    backSprite: "endermanBackV2")
     
     var attacks: [Attack] = [
-        Attack(id: 0, name: "Ataque simples", amount: 2, quantity: 10),
-        Attack(id: 1, name: "Ataque pelas costas", amount: 5, quantity: 5),
-        Attack(id: 2, name: "Teletransportar", amount: 20, quantity: 3),
-        Attack(id: 3, name: "Roubar", amount: 2, quantity: 3)
+        Attack(id: 0, name: "Ataque simples",     amount: 2,  quantity: 10, animationType: .melee),
+        Attack(id: 1, name: "Ataque pelas costas", amount: 5,  quantity: 5,  animationType: .melee),
+        Attack(id: 2, name: "Teletransportar",    amount: 20, quantity: 3,  animationType: .special),
+        Attack(id: 3, name: "Roubar",             amount: 2,  quantity: 3,  animationType: .special)
     ]
     
     func attackPlayer(player: Player, enemy: Player, with attack: Attack) {
