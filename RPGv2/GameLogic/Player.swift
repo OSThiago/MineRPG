@@ -7,6 +7,11 @@
 
 import Foundation
 
+enum Role {
+    case player
+    case enemy
+}
+
 class Player {
     var character: Character
     var spriteName: String
@@ -14,12 +19,10 @@ class Player {
     var health: Int
     var statusEffects: [StatusEffect] = []
     
-//    weak var battleHud: BattleHud?
-    
     init(character: Character) {
         self.character = character
         self.health = character.health
-        self.spriteName = character.spriteName
+        self.spriteName = character.sprites.selectSprite
     }
     
     // Ataque
@@ -28,11 +31,20 @@ class Player {
         
         var damage = amount
         
+        // Invisibilidade
         if statusEffects.contains(where: { $0.type == .invisibility }) {
             logDebug("Entrou no if de conter accuracy")
             damage = self.applyAccuracy(damage: amount)
             logDebug("Dano original: \(amount) | Dano final: \(damage)")
         }
+        
+        // Teleporte
+        if statusEffects.contains(where: { $0.type == .teleport }) {
+            if let teleportEffect = statusEffects.first(where: { $0.type == .teleport }) as? Teleport {
+                damage = teleportEffect.calculateDamage(damage: damage)
+            }
+        }
+        
         
         let result = health - damage
         if result < minHP {
@@ -55,7 +67,15 @@ class Player {
     
     // Efeitos
     func addStatusEffects(effect: StatusEffect) {
-        self.statusEffects.append(effect)
+        // Se já tiver o efeito, apenas aumenta a quantidade de turnos para o maximo
+        if statusEffects.contains(where: { $0.type == effect.type }) {
+            if let index = statusEffects.firstIndex(where: { $0.type == effect.type }) {
+                statusEffects[index].remainingTurns = effect.remainingTurns
+            }
+        } else {
+            // Adicionar o efeito caso não tenha ainda na lista
+            self.statusEffects.append(effect)
+        }
     }
     
     func processStatusEffects() async {

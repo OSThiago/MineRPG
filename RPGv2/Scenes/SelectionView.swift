@@ -86,7 +86,7 @@ extension SelectionView {
             }
         } label: {
             VStack(alignment: .center, spacing: 8) {
-                Image(character.spriteName)
+                Image(character.sprites.selectSprite)
                     .resizable()
                     .scaledToFit()
                     .frame(width: 80, height: 80)

@@ -7,6 +7,6 @@
 
 import Foundation
 
-func logDebug(_ mensagem: String, linha: Int = #line, funcName: String = #function) {
-    print("[Linha: \(linha) - \(funcName)] \(mensagem)")
+func logDebug(_ mensagem: String, linha: Int = #line, file: String = #file) {
+    print("\(linha) | \(file)] | \(mensagem)")
 }

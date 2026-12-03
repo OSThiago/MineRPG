@@ -12,9 +12,7 @@ struct CharacterStatusPanel: View {
     let maxHealth: Int
     let currentHealth: Int
     let statusEffects: [any StatusEffect]
-
-    private let barWidth: CGFloat
-    private let barHeight: CGFloat
+    let showHPNumbers: Bool
 
     // MARK: - Init
     init(
@@ -22,15 +20,13 @@ struct CharacterStatusPanel: View {
         maxHealth: Int,
         currentHealth: Int,
         statusEffects: [any StatusEffect] = [],
-        width: CGFloat = 200,
-        barHeight: CGFloat = 14
+        showHPNumbers: Bool = false
     ) {
         self.characterName = characterName
         self.maxHealth = maxHealth
         self.currentHealth = max(0, min(currentHealth, maxHealth))
         self.statusEffects = statusEffects
-        self.barWidth = width
-        self.barHeight = barHeight
+        self.showHPNumbers = showHPNumbers
     }
 
     // MARK: - Computed
@@ -41,79 +37,75 @@ struct CharacterStatusPanel: View {
 
     private var barColor: Color {
         switch healthPercentage {
-        case 0.6...1.0: return .green
-        case 0.3..<0.6: return .yellow
-        default:        return .red
+        case 0.5...1.0: return Color(red: 0.18, green: 0.80, blue: 0.22)
+        case 0.25..<0.5: return Color(red: 0.95, green: 0.75, blue: 0.10)
+        default:        return Color(red: 0.90, green: 0.18, blue: 0.18)
         }
     }
 
     // MARK: - Body
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            nameRow
-            hpBar
-            hpText
-            statusEffectsRow
-        }
-        .frame(width: barWidth)
-    }
-
-    // MARK: - Subviews
-
-    private var nameRow: some View {
-        Text(characterName.uppercased())
-            .font(.custom("Minecraft", size: 14))
-            .foregroundColor(.white)
-    }
-
-    private var hpBar: some View {
-        GeometryReader { geo in
-            ZStack(alignment: .leading) {
-                // Background
-                Rectangle()
-                    .fill(Color(uiColor: .darkGray))
-                    .frame(height: barHeight)
-                    .cornerRadius(2)
-
-                // Foreground (HP)
-                Rectangle()
-                    .fill(barColor)
-                    .frame(
-                        width: geo.size.width * healthPercentage,
-                        height: barHeight
-                    )
-                    .cornerRadius(2)
-                    .animation(.easeInOut(duration: 0.15), value: healthPercentage)
-
-                // Border
-                RoundedRectangle(cornerRadius: 2)
-                    .stroke(Color.black, lineWidth: 2)
-                    .frame(height: barHeight)
+        VStack {
+            VStack(alignment: .leading, spacing: 4) {
+                // Nome do personagem
+                Text(characterName.uppercased())
+                    .font(.system(size: 13, weight: .bold, design: .monospaced))
+                    .foregroundColor(.black)
+                
+                // Linha "HP" label + barra
+                HStack(spacing: 6) {
+                    Text("HP")
+                        .font(.system(size: 11, weight: .heavy, design: .monospaced))
+                        .foregroundColor(Color(red: 0.85, green: 0.60, blue: 0.0))
+                    
+                    GeometryReader { geo in
+                        ZStack(alignment: .leading) {
+                            RoundedRectangle(cornerRadius: 2)
+                                .fill(Color(red: 0.35, green: 0.35, blue: 0.35))
+                                .frame(height: 10)
+                            
+                            RoundedRectangle(cornerRadius: 2)
+                                .fill(barColor)
+                                .frame(width: geo.size.width * healthPercentage, height: 10)
+                                .animation(.easeInOut(duration: 0.2), value: healthPercentage)
+                        }
+                    }
+                    .frame(height: 10)
+                }
+                
+                // Números de HP (só no painel do player)
+                if showHPNumbers {
+                    HStack {
+                        Spacer()
+                        Text("\(currentHealth) / \(maxHealth)")
+                            .font(.system(size: 12, weight: .bold, design: .monospaced))
+                            .foregroundColor(.black)
+                    }
+                }
             }
-        }
-        .frame(height: barHeight)
-    }
-
-    private var hpText: some View {
-        HStack {
-            Spacer()
-            Text("HP \(currentHealth) / \(maxHealth)")
-                .font(.custom("Minecraft", size: 10))
-                .foregroundColor(.white)
-        }
-    }
-
-    private var statusEffectsRow: some View {
-        HStack(spacing: 8) {
-            ForEach(statusEffectsFlattened, id: \.id) { item in
-                Image(item.textureName)
-                    .resizable()
-                    .frame(width: 20, height: 20)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .background(PixelBorderBox())
+            
+            // Ícones de status effect
+            HStack(spacing: 4) {
+                ForEach(statusEffectsFlattened, id: \.id) { item in
+                    Image(item.textureName)
+                        .resizable()
+                        .frame(width: 18, height: 18)
+                }
+                Spacer()
             }
+            .frame(height: 20)
+            .opacity(statusEffectsFlattened.isEmpty ? 0 : 1)
+            
+            
         }
+        .frame(width: 190)
     }
 
-    /// Expande cada StatusEffect em N ícones (um por turno restante), igual ao SpriteKit original
+    // MARK: - Helpers
+
     private var statusEffectsFlattened: [StatusEffectItem] {
         var items: [StatusEffectItem] = []
         for effect in statusEffects {
@@ -128,21 +120,33 @@ struct CharacterStatusPanel: View {
     }
 }
 
-// MARK: - Helper
+// MARK: - Helper types
+
 private struct StatusEffectItem: Identifiable {
     let id: String
     let textureName: String
 }
 
 // MARK: - Preview
+
 #Preview {
     ZStack {
-        Color.gray.ignoresSafeArea()
-        CharacterStatusPanel(
-            characterName: "Steve",
-            maxHealth: 100,
-            currentHealth: 45
-        )
-        .padding()
+        Color(red: 0.4, green: 0.6, blue: 0.3).ignoresSafeArea()
+        VStack(spacing: 20) {
+            CharacterStatusPanel(
+                characterName: "Enderman",
+                maxHealth: 50,
+                currentHealth: 40,
+                showHPNumbers: false
+            )
+            CharacterStatusPanel(
+                characterName: "Steve",
+                maxHealth: 72,
+                currentHealth: 72,
+                statusEffects: [Teleport(turns: 3,
+                                         percentage: 10)],
+                showHPNumbers: true
+            )
+        }
     }
 }

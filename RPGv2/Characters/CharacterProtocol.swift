@@ -8,7 +8,7 @@
 protocol Character {
     var health: Int { get set }
     var name: String { get set }
-    var spriteName: String { get set }
+    var sprites: CharacterSprites { get set }
     var attacks: [Attack] { get set }
     func attackPlayer(player: Player, enemy: Player, with: Attack)
 }

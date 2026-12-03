@@ -10,7 +10,9 @@ import SpriteKit
 class Enderman: Character {
     var health = 20
     var name = "Enderman"
-    var spriteName = "enderman"
+    var sprites = CharacterSprites(selectSprite: "enderman",
+                                   frontSprite: "endermanFrontV2",
+                                   backSprite: "endermanBackV2")
     
     var attacks: [Attack] = [
         Attack(id: 0, name: "Ataque simples", amount: 2, quantity: 10),
@@ -37,7 +39,7 @@ class Enderman: Character {
     
     func teleportMove(player: Player) {
         if player.statusEffects.contains(where: { $0.type == .invisibility }) {
-            var effect = player.statusEffects.first(where: { $0.type == .invisibility })
+            let effect = player.statusEffects.first(where: { $0.type == .teleport })
             guard let accuracy = effect as? Invisibility else {
                 print("Error: teleportMove")
                 return
@@ -49,9 +51,9 @@ class Enderman: Character {
             return
         }
         
-        logDebug("Criando teleport com porcentagem de: 40%")
+        logDebug("Criando teleport com porcentagem de: 80%")
         // Se não tiver efeito ainda cria um novo
-        player.addStatusEffects(effect: Invisibility(turns: 3, percentage: 40))
+        player.addStatusEffects(effect: Teleport(turns: 3, percentage: 80))
     }
     
     func stealMove(enemy: Player, stealQuantity: Int) {

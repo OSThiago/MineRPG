@@ -8,7 +8,9 @@
 class Witch: Character {
     var health: Int = 10
     var name: String = "Witch"
-    var spriteName: String = "witch"
+    var sprites = CharacterSprites(selectSprite: "witch",
+                                   frontSprite: "witchFrontV2",
+                                   backSprite: "witchBackV2")
     
     var attacks: [Attack] = [
         Attack(id: 0, name: "Pocao de Dano", amount: 2, quantity: 10),

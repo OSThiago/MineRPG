@@ -65,7 +65,7 @@ final class BattleManager: ObservableObject {
             await dialogAction?(attack.attackDiolog)
             await sleep(seconds: 1.5)
             attack.setAttackdialog("")
-            
+
             if checkIsEnd() {
                 await endGame()
                 return
@@ -128,6 +128,7 @@ final class BattleManager: ObservableObject {
             }
 
             self.isPlayerTurn = true
+            await dialogAction?("O que \(player.character.name) vai fazer?")
         }
     }
 

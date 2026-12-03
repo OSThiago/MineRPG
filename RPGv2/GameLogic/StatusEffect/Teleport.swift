@@ -5,6 +5,8 @@
 //  Created by Thiago de Oliveira Sousa on 22/02/26.
 //
 
+import Foundation
+
 class Teleport: StatusEffect {
     var type: StatusEffectType = .teleport
     var remainingTurns: Int
@@ -19,7 +21,6 @@ class Teleport: StatusEffect {
     func onTurnStart(player: Player) {
         setRemainingTurns(to: remainingTurns - 1)
         downPercentage(value: 10)
-        // Adicionar logica para o inimigo dar menos dano
     }
     
     func upPercentage(value: Int) {
@@ -45,7 +46,6 @@ class Teleport: StatusEffect {
     }
     
     func calculateDamage(damage: Int) -> Int {
-        // Por enquanto faremos ele errar o ataque, futuramente fazer ele também diminuir o dano caso não erre o ataque
         let maxAccuracy = 80
     
         let chanceAttack = Int.random(in: 0...maxAccuracy)
@@ -53,8 +53,11 @@ class Teleport: StatusEffect {
         logDebug("Chache de ataque: \(chanceAttack) | Chance de ataque atual: \(accuracyPercentage)")
         logDebug("Quantidade de turnos com Teleport: \(remainingTurns)")
         if chanceAttack <= accuracyPercentage {
-            // TODO: - Disparar que errou o ataque
-            return 0
+            Task {
+                await DialogController.shared.show("Errou o ataque")
+            }
+            // Caso não erre, dar um dano minimo
+            return 1
         }
         
         return damage

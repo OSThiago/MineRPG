@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct BattleView: View {
-    
+
     @EnvironmentObject var router: Router
 
     @StateObject private var battleManager: BattleManager
@@ -21,92 +21,160 @@ struct BattleView: View {
             enemy: Player(character: enemy)
         ))
     }
-    
+
+    // Ícones para os 4 ataques do player (por índice)
+    private let attackIcons = ["⚔️", "💥", "✨", "🧪"]
+
+    // Cor de fundo da área de controle (estilo terra/grama Minecraft)
+    private let controlBg = Color(red: 0.24, green: 0.38, blue: 0.18)
+
     var body: some View {
-        VStack {
-            Text("Batalha")
-            
-            VStack {
-                HStack {
-                    // Painel do inimigo
+        GeometryReader { geo in
+            VStack(spacing: 0) {
+
+                // ── Área de batalha com background ───────────────────────────
+                ZStack(alignment: .topLeading) {
+
+                    // Background apenas nesta área
+                    Image("background")
+                        .resizable()
+                        .scaledToFill()
+                        .frame(width: geo.size.width, height: geo.size.height * 0.56)
+                        .clipped()
+
+                    // Painel do inimigo: esquerda, descido para ficar abaixo da safe area
+                    CharacterStatusPanel(
+                        characterName: battleManager.enemy.character.name,
+                        maxHealth: battleManager.enemy.character.health,
+                        currentHealth: battleManager.enemyHealth,
+                        statusEffects: battleManager.enemyStatusEffects,
+                        showHPNumbers: false
+                    )
+                    .padding(.top, geo.size.height * 0.10)
+                    .padding(.leading, 12)
+
+                    // Sprite do inimigo: direita, posicionado no terço inferior da área de batalha
                     VStack {
-                        CharacterStatusPanel(
-                            characterName: battleManager.enemy.character.name,
-                            maxHealth: battleManager.enemy.character.health,
-                            currentHealth: battleManager.enemyHealth,
-                            statusEffects: battleManager.enemyStatusEffects
-                        )
-                        
-                        Image(battleManager.enemy.spriteName)
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: 80, height: 80)
+                        Spacer()
+                        HStack {
+                            Spacer()
+                            Image(battleManager.enemy.spriteName)
+                                .resizable()
+                                .scaledToFit()
+                                .frame(
+                                    width: geo.size.width * 0.38,
+                                    height: geo.size.width * 0.38
+                                )
+                                .padding(.trailing, geo.size.width * 0.08)
+                                .padding(.bottom, geo.size.height * 0.14)
+                        }
                     }
 
-                    Spacer()
-                }
-                
-                Spacer()
-                    .frame(maxHeight: 200)
-                
-                HStack {
-                    Spacer()
-                    // Painel do player
+                    // Sprite do player: esquerda, encostado no fundo
                     VStack {
-                        CharacterStatusPanel(
-                            characterName: battleManager.player.character.name,
-                            maxHealth: battleManager.player.character.health,
-                            currentHealth: battleManager.playerHealth,
-                            statusEffects: battleManager.playerStatusEffects
-                        )
-                        
-                        Image(battleManager.player.spriteName)
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: 80, height: 80)
+                        Spacer()
+                        HStack {
+                            Image(battleManager.player.spriteName)
+                                .resizable()
+                                .scaledToFit()
+                                .frame(
+                                    width: geo.size.width * 0.55,
+                                    height: geo.size.width * 0.55
+                                )
+                                .padding(.leading, geo.size.width * 0.02)
+                                .padding(.bottom, 0)
+                            Spacer()
+                        }
+                    }
 
+                    // Painel do player: canto inferior direito
+                    VStack {
+                        Spacer()
+                        HStack {
+                            Spacer()
+                            CharacterStatusPanel(
+                                characterName: battleManager.player.character.name,
+                                maxHealth: battleManager.player.character.health,
+                                currentHealth: battleManager.playerHealth,
+                                statusEffects: battleManager.playerStatusEffects,
+                                showHPNumbers: true
+                            )
+                            .padding(.trailing, 12)
+                            .padding(.bottom, 10)
+                        }
                     }
                 }
-            }
-            
-            Spacer()
+                .frame(height: geo.size.height * 0.56)
 
-            // Caixa de diálogo — aparece automaticamente quando o BattleManager envia mensagens
-            DialogBoxView(controller: dialogController)
+                // ── Área de controle com fundo sólido ────────────────────────
+                VStack(spacing: 8) {
 
-            // Botões de ataque 2x2
-            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
-                ForEach(battleManager.player.character.attacks.indices, id: \.self) { i in
-                    Button(battleManager.player.character.attacks[i].name) {
-                        battleManager.playerAttack(attackIndex: i)
+                    // Caixa de diálogo
+                    DialogBoxView(controller: dialogController)
+                        .padding(.horizontal, 12)
+
+                    // Grade 2×2 de botões de ataque
+                    let attacks = battleManager.player.character.attacks
+                    LazyVGrid(
+                        columns: [GridItem(.flexible()), GridItem(.flexible())],
+                        spacing: 8
+                    ) {
+                        ForEach(attacks.indices, id: \.self) { i in
+                            let attack = attacks[i]
+                            BattleActionButton(
+                                icon: i < attackIcons.count ? attackIcons[i] : "⚡",
+                                label: attack.name,
+                                remaining: attack.remainingAttacks,
+                                isSelected: i == 0,
+                                isDisabled: !battleManager.isPlayerTurn || attack.remainingAttacks <= 0
+                            ) {
+                                battleManager.playerAttack(attackIndex: i)
+                            }
+                        }
                     }
-                    .padding()
-                    .frame(maxWidth: .infinity)
-                    .buttonStyle(.borderedProminent)
-                    .disabled(!battleManager.isPlayerTurn)
+                    .padding(.horizontal, 12)
                 }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(controlBg)
+                .padding(.bottom, 20)
             }
-            Spacer()
         }
-        .safeAreaPadding(.all)
-        .padding(.vertical, 32)
-        .background(Color.black)
+        .ignoresSafeArea(edges: .bottom)
         .onAppear {
+            loadSprites()
             battleManager.battleProtocol = self
-            // Conecta o BattleManager ao DialogController compartilhado.
-            // O manager apenas chama essa closure e aguarda — sem saber nada de UI.
             battleManager.dialogAction = { text in
                 await DialogController.shared.show(text)
+            }
+            Task {
+                await DialogController.shared.show("O que \(battleManager.player.character.name) vai fazer?")
             }
         }
     }
 }
+
+// MARK: - BattleManagerProtocol
 
 extension BattleView: BattleManagerProtocol {
     func battleDidEnd() {
         router.navigate(to: .select)
     }
 }
+
+// MARK: - Sprites
+
+extension BattleView {
+    private func loadSprites() {
+        if let playerBackSprite = battleManager.player.character.sprites.backSprite {
+            battleManager.player.spriteName = playerBackSprite
+        }
+        if let enemyFrontSprite = battleManager.enemy.character.sprites.frontSprite {
+            battleManager.enemy.spriteName = enemyFrontSprite
+        }
+    }
+}
+
+// MARK: - Preview
 
 #Preview {
     BattleView(player: Steve(), enemy: Zombie())

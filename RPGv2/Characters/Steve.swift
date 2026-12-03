@@ -10,7 +10,9 @@ import SpriteKit
 class Steve: Character {
     var health: Int = 10
     var name: String = "Steve"
-    var spriteName = "steve"
+    var sprites = CharacterSprites(selectSprite: "steve",
+                                   frontSprite: "steveFrontV2",
+                                   backSprite: "steveBackV2")
     
     var attacks: [Attack] = [
         Attack(id: 0, name: "Ataque rapido", amount: 2, quantity: 10),

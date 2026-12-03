@@ -10,7 +10,9 @@ import SpriteKit
 class Zombie: Character {
     var health: Int = 15
     var name: String = "Zombie"
-    var spriteName: String = "zombie"
+    var sprites = CharacterSprites(selectSprite: "zombie",
+                                   frontSprite: "zombieFrontV2",
+                                   backSprite: "zombieBackV2")
     
     var attacks: [Attack] = [
         Attack(id: 0, name: "Morder Braço", amount: 2, quantity: 10),

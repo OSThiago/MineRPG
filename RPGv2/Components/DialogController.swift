@@ -45,7 +45,7 @@ final class DialogController: ObservableObject {
         // Fica visível por `visibleDuration` antes de sumir
         try? await Task.sleep(nanoseconds: UInt64(visibleDuration * 1_000_000_000))
 
-        isVisible = false
-        displayedText = ""
+//        isVisible = false
+//        displayedText = ""
     }
 }
